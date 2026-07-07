@@ -200,10 +200,6 @@ input:focus {
 }
 
 
-.navbar a:hover {
-  background-color: #333;
-  color: white;
-}
 
 
 .search-container {
@@ -296,4 +292,66 @@ input:focus {
   background-color: #1e293b; 
   color: white;
   padding: 10px;
+}
+
+
+
+
+body.dark-theme {
+  background-color: #0f1115;
+  color: white;
+}
+body.dark-theme a {
+  color: white;
+}
+
+
+body.light-theme {
+  background-color: #f8fafc; 
+  color: #0f1115;
+}
+
+
+body.light-theme a, 
+body.light-theme .navbar {
+  color: #0f1115;
+}
+
+
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme p {
+  color: #0f1115;
+}
+
+
+.theme-toggle-btn {
+  background-color: #1e293b; 
+  color: white;
+  border: 1px solid #334155; 
+  padding: 10px 20px;
+  border-radius: 8px; 
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease; 
+  margin-left: auto; 
+}
+
+
+.theme-toggle-btn:hover {
+  background-color: #273549; 
+  border-color: #a855f7; 
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.4); 
+}
+
+
+body.light-theme .theme-toggle-btn {
+  background-color: white;
+  color: #0f1115;
+  border: 1px solid #cbd5e1;
+}
+
+body.light-theme .theme-toggle-btn:hover {
+  border-color: #a855f7;
 }

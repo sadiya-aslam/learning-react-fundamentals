@@ -11,15 +11,16 @@ import Favorites from './Favorites.jsx'
 
 
 function App() {
-
-  const [favoriteMovie, setFavoriteMovie] = useState([])
+const [isDark,setIsDark]=useState(false);
+  const [favoriteMovie, setFavoriteMovie] = useState(() => { return JSON.parse(localStorage.getItem('favMovieArr'))||[]})
 
   function deleteMovie(movieId) {
 
-    let deletedMovie = favoriteMovie.filter(movie => {
+    let remainingMovie = favoriteMovie.filter(movie => {
       return movie.id !== movieId && movie.imdbID !== movieId
     })
-    setFavoriteMovie(deletedMovie)
+    localStorage.setItem('favMovieArr',JSON.stringify(remainingMovie))
+    setFavoriteMovie(remainingMovie)
   }
 
 
@@ -31,11 +32,22 @@ function App() {
     if (isAlreadyThere) {
       return
     }
+    const updateFavorites=[...favoriteMovie,favoriteMovieObj]
+    localStorage.setItem('favMovieArr',JSON.stringify(updateFavorites))
 
-    setFavoriteMovie([...favoriteMovie, favoriteMovieObj])
+    setFavoriteMovie(updateFavorites)
 
   }
 
+
+  
+ useEffect(() => {
+    if (isDark) {
+      document.body.className = "dark-theme";
+    } else {
+      document.body.className = "light-theme";
+    }
+  }, [isDark])
 
 
 
@@ -46,6 +58,7 @@ function App() {
       <nav className="navbar">
         <Link to="/">Search Movies</Link>
         <Link to="/favorite" >Favorite Movie❤️</Link>
+        <button onClick={()=>{setIsDark(isDark=>!isDark)}} className='theme-toggle-btn'>{isDark ? "☀️ Light Mode" : "🌙 Dark Mode"}</button>
       </nav>
       <Routes>
         <Route path="/"
