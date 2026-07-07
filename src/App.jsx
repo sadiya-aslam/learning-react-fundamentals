@@ -7,19 +7,18 @@ import MovieDetails from './MovieDetails.jsx'
 import Home from './Home.jsx'
 import { Link, Route, Routes } from 'react-router-dom'
 import Favorites from './Favorites.jsx'
-
+import useLocalStorage from './useLocalStorage.js'
 
 
 function App() {
-const [isDark,setIsDark]=useState(false);
-  const [favoriteMovie, setFavoriteMovie] = useState(() => { return JSON.parse(localStorage.getItem('favMovieArr'))||[]})
+const [isDark,setIsDark]=useLocalStorage('theme',false)
 
+const [favoriteMovie, setFavoriteMovie] =useLocalStorage('favMovieArr',[])
   function deleteMovie(movieId) {
 
     let remainingMovie = favoriteMovie.filter(movie => {
       return movie.id !== movieId && movie.imdbID !== movieId
     })
-    localStorage.setItem('favMovieArr',JSON.stringify(remainingMovie))
     setFavoriteMovie(remainingMovie)
   }
 
@@ -33,23 +32,20 @@ const [isDark,setIsDark]=useState(false);
       return
     }
     const updateFavorites=[...favoriteMovie,favoriteMovieObj]
-    localStorage.setItem('favMovieArr',JSON.stringify(updateFavorites))
-
-    setFavoriteMovie(updateFavorites)
+   setFavoriteMovie(updateFavorites)
 
   }
 
-
-  
- useEffect(() => {
+useEffect(() => {
     if (isDark) {
       document.body.className = "dark-theme";
     } else {
       document.body.className = "light-theme";
     }
-  }, [isDark])
+  }, [isDark]);
 
 
+  
 
 
   return (
