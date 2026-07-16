@@ -23,7 +23,7 @@ export default function MovieDetails(){
     },[id])
     
 if(!movieDetails){
-    return <h2>Loading Movie Details....🍿</h2>
+    return <h2 className="loading-text">Loading Movie Details....🍿</h2>
 }
 
 return (

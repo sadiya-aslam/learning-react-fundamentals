@@ -1,23 +1,28 @@
 
 import MovieCard from "./MovieCard.jsx"
-import { useState, useEffect } from 'react'
+import { useState, useEffect,useRef } from 'react'
 import './App.css'
 export default function Home({ addFavorite }) {
   const [movie, setmovie] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState(null)
+  const[totalResult,setTotalResult]=useState(0)
   const [userInput, setUserInput] = useState({
     title: "",
     type: "",
     year: ""
   })
   const [page, setPage] = useState(1)
+  const fetchingTrigger=useRef(null)
   useEffect(() => {
     if (!userInput.title?.trim()) {
       setmovie([]);
+      setTotalResult(0);
       setError(null);
       return;
     }
+    setError(null)
+    const abortController=new AbortController();
     const timerId = setTimeout(async () => {
       try {
 
@@ -25,11 +30,13 @@ export default function Home({ addFavorite }) {
         setError(null)
         let userSearch = `${userInput.title}`
         let safeSearch = encodeURIComponent(userSearch)
-        let response = await fetch(`https://www.omdbapi.com/?apikey=c3b4c3ea&s=${safeSearch}&page=${page}&y=${userInput.year}&type=${userInput.type}`);
+        let response = await fetch(`https://www.omdbapi.com/?apikey=${import.meta.env.VITE_OMDB_API_KEY}&s=${safeSearch}&page=${page}&y=${userInput.year}&type=${userInput.type}`,{signal:abortController.signal});
         let rawData = await response.json();
         console.log(rawData);
         if (rawData.Response === "False") {
           let errorMsg = `Could Not Found ${userSearch}`
+          
+          
           if (userInput.year !== "") {
             errorMsg += ` From the Year ${userInput.year}`
           }
@@ -37,18 +44,39 @@ export default function Home({ addFavorite }) {
             errorMsg += ` (Type: ${userInput.type})`
           }
           throw new Error(errorMsg);
+          
         }
-        setmovie(rawData.Search)
+       let totalMovieResult=parseInt(rawData.totalResults)
+       setTotalResult(totalMovieResult)
+        console.log(totalMovieResult)
+        if(totalResult===1){
+          setError(null)
+        }
 
+        if(page===1){ 
+          setmovie(rawData.Search)
+          setError(null)
+        }
+        else{
+          setmovie(preMovies=>[...preMovies,...rawData.Search])
+
+        }
+
+        
       }
       catch (err) {
+        if(err.name==="AbortError"){
+          return
+        }
         setError(err.message)
       }
       finally {
         setIsLoading(false)
       }
     }, 500);
-    return () => { clearTimeout(timerId) }
+    return () => { clearTimeout(timerId)
+      abortController.abort()
+     }
   }, [userInput, page])
 
   function handleSearch(event) {
@@ -62,8 +90,37 @@ export default function Home({ addFavorite }) {
     setPage(1)
 
   }
+
+useEffect(()=>{
+  const options = {
+  root: null,          
+  rootMargin: '0px',   
+  threshold: 0.5    
+};
+  const triggerobserver=new IntersectionObserver((entries)=>{
+  const trigger=entries[0]
+  if(trigger.isIntersecting && userInput.title!=="" && totalResult>1){
+    setPage(page=>page+1)
+   
+  }
+  },options)
+  if (fetchingTrigger.current) {
+    triggerobserver.observe(fetchingTrigger.current);
+  }
+
+  return(()=>{
+    if(fetchingTrigger.current){
+      triggerobserver.unobserve(fetchingTrigger.current)
+    }
+    triggerobserver.disconnect()
+  })
+},[userInput.title,totalResult])
+
+
+
   return (
     <>
+    <div className="page-container">
       <div className="search-container">
         <input type="text" value={userInput.title} onChange={handleSearch}
           placeholder='Enter movie/series name' name="title" />
@@ -78,7 +135,7 @@ export default function Home({ addFavorite }) {
 
       {error && <h2 className='error-msg'>❌{error}</h2>}
 
-      {isLoading ?
+      {isLoading && page===1?
         (
           <div className="movie-grid">
             {
@@ -95,7 +152,7 @@ export default function Home({ addFavorite }) {
                 id={m.imdbID}
                 title={m.Title}
                 genre={m.Type}
-
+                year={m.Year}
                 Img={m.Poster}
 
                 addFavorite={addFavorite}
@@ -105,19 +162,13 @@ export default function Home({ addFavorite }) {
           }
           )
           }
-        </div>)
+        </div>
+        )
 
 
       }
-      <footer>
-        <div className="pagination-controls">
-          <button onClick={() => { if (page > 0) { setPage(page => page - 1) } }}>Previouse</button>
-          <span>{page}</span>
-          <button onClick={() => { setPage(page => page + 1) }}>Next</button>
-
-
-        </div>
-      </footer>
+      <div ref={fetchingTrigger} className="loading-more">{(movie.length>0 && totalResult>1)&&"Loading more Movies...."}</div>
+      </div>
     </>
   )
 }

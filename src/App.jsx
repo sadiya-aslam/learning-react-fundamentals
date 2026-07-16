@@ -8,18 +8,21 @@ import Home from './Home.jsx'
 import { Link, Route, Routes } from 'react-router-dom'
 import Favorites from './Favorites.jsx'
 import useLocalStorage from './useLocalStorage.js'
-
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { toast } from 'react-toastify'
 
 function App() {
 const [isDark,setIsDark]=useLocalStorage('theme',false)
 
 const [favoriteMovie, setFavoriteMovie] =useLocalStorage('favMovieArr',[])
-  function deleteMovie(movieId) {
+  function deleteMovie(movieId,removeObj) {
 
     let remainingMovie = favoriteMovie.filter(movie => {
       return movie.id !== movieId && movie.imdbID !== movieId
     })
     setFavoriteMovie(remainingMovie)
+    toast.success(`${removeObj.Title} is removed from favorites`);
   }
 
 
@@ -29,11 +32,12 @@ const [favoriteMovie, setFavoriteMovie] =useLocalStorage('favMovieArr',[])
 
     })
     if (isAlreadyThere) {
+      toast.error(`${favoriteMovieObj.Title} is already added to favorites`);
       return
     }
     const updateFavorites=[...favoriteMovie,favoriteMovieObj]
    setFavoriteMovie(updateFavorites)
-
+   toast.success(`${favoriteMovieObj.Title} is added to favorites`);
   }
 
 useEffect(() => {
@@ -50,10 +54,14 @@ useEffect(() => {
 
   return (
     <>
-
+<ToastContainer 
+        position="bottom-right" 
+        autoClose={3000} 
+        theme="dark" 
+      />
       <nav className="navbar">
-        <Link to="/">Search Movies</Link>
-        <Link to="/favorite" >Favorite Movie❤️</Link>
+        <Link to="/" className='nav-link' >Search Movies</Link>
+        <Link to="/favorite"  className='nav-link'>Favorite Movie❤️</Link>
         <button onClick={()=>{setIsDark(isDark=>!isDark)}} className='theme-toggle-btn'>{isDark ? "☀️ Light Mode" : "🌙 Dark Mode"}</button>
       </nav>
       <Routes>
