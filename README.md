@@ -1,6 +1,9 @@
-# 🎬 MovieInfo App
+# 🎬 EntTime App
 
-The MovieInfo app fetches data from the OMDB API and renders movies and series in real-time. It provides a seamless browsing experience with modern UI features and local storage integration.
+The EntTime app fetches data from the OMDB API and renders movies and series in real-time. It provides a seamless browsing experience with modern UI features and local storage integration.
+
+## 🔗 Live Demo
+[Click here to view the live application](https://enttime.netlify.app/)
 
 ## 🛠️ Tech Stack
 * **Frontend:** React.js
