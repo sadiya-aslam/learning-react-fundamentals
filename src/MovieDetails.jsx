@@ -9,7 +9,7 @@ export default function MovieDetails(){
 
         async function fetchMovieDetails(){
         try{    
-         let response=await fetch(`http://www.omdbapi.com/?i=${id}&apikey=c3b4c3ea`);
+         let response=await fetch(`https://www.omdbapi.com/?i=${id}&apikey=c3b4c3ea`);
         let rawData=await response.json()
         console.log(rawData)
         setmovieDetails(rawData)
